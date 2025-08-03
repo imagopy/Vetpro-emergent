@@ -547,13 +547,17 @@ async def get_alerts(current_user: dict = Depends(get_current_user)):
     
     alerts = []
     async for alert in alerts_cursor:
+        # Convert alert document
+        alert_converted = convert_mongo_doc(alert)
+        
         # Get pet details if alert is related to a pet
         pet = None
         if alert.get("pet_id"):
             pet = await database.pets.find_one({"id": alert["pet_id"]})
+            pet = convert_mongo_doc(pet) if pet else None
         
         alerts.append({
-            **alert,
+            **alert_converted,
             "pet": pet
         })
     
