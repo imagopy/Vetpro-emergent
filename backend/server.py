@@ -604,11 +604,16 @@ async def get_pets(current_user: dict = Depends(get_current_user)):
     
     pets = []
     async for pet in pets_cursor:
+        # Convert pet document
+        pet_converted = convert_mongo_doc(pet)
+        
         # Get owner details
         owner = await database.pet_owners.find_one({"id": pet["owner_id"]})
+        owner_converted = convert_mongo_doc(owner) if owner else None
+        
         pets.append({
-            **pet,
-            "owner": owner
+            **pet_converted,
+            "owner": owner_converted
         })
     
     return pets
