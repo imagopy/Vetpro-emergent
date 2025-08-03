@@ -520,13 +520,17 @@ async def get_tasks(current_user: dict = Depends(get_current_user)):
     
     tasks = []
     async for task in tasks_cursor:
+        # Convert task document
+        task_converted = convert_mongo_doc(task)
+        
         # Get pet details if task is related to a pet
         pet = None
         if task.get("pet_id"):
             pet = await database.pets.find_one({"id": task["pet_id"]})
+            pet = convert_mongo_doc(pet) if pet else None
         
         tasks.append({
-            **task,
+            **task_converted,
             "pet": pet
         })
     
