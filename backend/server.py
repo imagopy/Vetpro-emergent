@@ -483,18 +483,28 @@ async def get_todays_appointments(current_user: dict = Depends(get_current_user)
     
     appointments = []
     async for apt in appointments_cursor:
+        # Convert appointment document
+        apt_converted = convert_mongo_doc(apt)
+        
         # Get pet details
         pet = await database.pets.find_one({"id": apt["pet_id"]})
+        pet_converted = convert_mongo_doc(pet) if pet else None
+        
         # Get owner details
-        owner = await database.pet_owners.find_one({"id": pet["owner_id"]}) if pet else None
+        owner = None
+        if pet:
+            owner = await database.pet_owners.find_one({"id": pet["owner_id"]})
+            owner_converted = convert_mongo_doc(owner) if owner else None
+        
         # Get veterinarian details
         vet = await database.veterinarians.find_one({"id": apt["veterinarian_id"]})
+        vet_converted = convert_mongo_doc(vet) if vet else None
         
         appointments.append({
-            **apt,
-            "pet": pet,
-            "owner": owner,
-            "veterinarian": vet
+            **apt_converted,
+            "pet": pet_converted,
+            "owner": owner_converted,
+            "veterinarian": vet_converted
         })
     
     return appointments
