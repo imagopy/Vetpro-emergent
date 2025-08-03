@@ -24,7 +24,7 @@ const PetRegistry = ({ user }) => {
 
   const fetchPets = async () => {
     try {
-      const response = await api.get('/pets');
+      const response = await api.get('/api/pets');
       setPets(response.data);
     } catch (error) {
       console.error('Error fetching pets:', error);
