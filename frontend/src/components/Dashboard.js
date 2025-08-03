@@ -72,7 +72,7 @@ const Dashboard = ({ user }) => {
 
   const updateTaskStatus = async (taskId, status) => {
     try {
-      await api.put(`/tasks/${taskId}/status?status=${status}`);
+      await api.put(`/api/tasks/${taskId}/status?status=${status}`);
       setTasks(tasks.map(task => 
         task.id === taskId ? { ...task, status } : task
       ));
