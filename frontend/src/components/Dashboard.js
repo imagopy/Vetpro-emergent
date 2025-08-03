@@ -61,7 +61,7 @@ const Dashboard = ({ user }) => {
 
   const markAlertRead = async (alertId) => {
     try {
-      await api.put(`/alerts/${alertId}/read`);
+      await api.put(`/api/alerts/${alertId}/read`);
       setAlerts(alerts.map(alert => 
         alert.id === alertId ? { ...alert, is_read: true } : alert
       ));
