@@ -155,9 +155,29 @@ class AlertModel(BaseModel):
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
 # Helper function to convert MongoDB documents
-def convert_objectid(doc):
-    if doc and "_id" in doc:
-        doc["_id"] = str(doc["_id"])
+def convert_mongo_doc(doc):
+    """Convert MongoDB document to JSON-serializable format"""
+    if not doc:
+        return None
+    
+    if isinstance(doc, list):
+        return [convert_mongo_doc(item) for item in doc]
+    
+    if isinstance(doc, dict):
+        converted = {}
+        for key, value in doc.items():
+            if key == "_id":
+                # Skip MongoDB's _id field as we use our own id field
+                continue
+            elif hasattr(value, '__dict__'):
+                # Convert Pydantic models or other objects with __dict__
+                converted[key] = convert_mongo_doc(vars(value))
+            elif isinstance(value, (list, dict)):
+                converted[key] = convert_mongo_doc(value)
+            else:
+                converted[key] = value
+        return converted
+    
     return doc
 
 # Authentication middleware (simplified for MVP)
