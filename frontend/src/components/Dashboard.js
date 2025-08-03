@@ -27,11 +27,11 @@ const Dashboard = ({ user }) => {
   const fetchDashboardData = async () => {
     try {
       const [overviewData, appointmentsData, tasksData, alertsData, insightsData] = await Promise.all([
-        api.get('/dashboard/overview'),
-        api.get('/appointments/today'),
-        api.get('/tasks'),
-        api.get('/alerts'),
-        api.get('/ai/insights')
+        api.get('/api/dashboard/overview'),
+        api.get('/api/appointments/today'),
+        api.get('/api/tasks'),
+        api.get('/api/alerts'),
+        api.get('/api/ai/insights')
       ]);
 
       setDashboardData(overviewData.data);
